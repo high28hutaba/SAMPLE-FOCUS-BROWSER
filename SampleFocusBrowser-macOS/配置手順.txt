@@ -1,0 +1,70 @@
+Sample Focus Browser — macOS 配置手順
+=====================================
+
+このフォルダの zip を Mac へ持っていって展開する。
+
+  1. Sample Focus Browser-vst3-macOS.zip
+       → 展開すると "Sample Focus Browser.vst3" が出る
+         ~/Library/Audio/Plug-Ins/VST3/ へ置く
+         (REAPER / Ableton Live / Cubase / Studio One / Bitwig)
+
+  2. Sample Focus Browser-component-macOS.zip
+       → 展開すると "Sample Focus Browser.component" が出る
+         ~/Library/Audio/Plug-Ins/Components/ へ置く
+         (Logic Pro / GarageBand / MainStage)
+
+  3. Sample Focus Browser-app-macOS.zip
+       → 展開すると "Sample Focus Browser.app" が出る
+         /Applications/ へ置く
+         DAW を使わず単体で起動して動作確認する用
+
+どのバイナリも arm64 + x86_64 の universal。Apple Silicon / Intel どちらでも動く。
+署名は ad-hoc なので、初回起動時に Gatekeeper が止める。その場合だけ以下を一度実行する。
+
+  xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/"Sample Focus Browser.vst3"
+  xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/"Sample Focus Browser.component"
+  xattr -dr com.apple.quarantine /Applications/"Sample Focus Browser.app"
+
+それでも DAW 側で弾かれる場合は、配置先で ad-hoc 署名を付け直す。
+
+  codesign --force --deep --sign - ~/Library/Audio/Plug-Ins/VST3/"Sample Focus Browser.vst3"
+  codesign --force --deep --sign - ~/Library/Audio/Plug-Ins/Components/"Sample Focus Browser.component"
+
+その後 DAW を完全終了して再起動する。プラグインスキャンが走って一覧に出る。
+
+使い方
+------
+  ・上の検索欄にキーワード (kick, vocal, hats など) を入れて Enter
+  ・「新着」で最新ページ、「◀ ▶」でページ送り
+  ・行をクリックすると試聴、もう一度クリックで停止
+  ・行を DAW のトラックへドラッグすると MP3 がそのまま落ちる
+  ・ドラッグできないホストでは行を右クリック →「ファイルパスをコピー」
+  ・波形をクリックするとシーク
+
+キーボード
+  ↑ / ↓        選択行を移動して試聴
+  Enter / Space 再生・停止
+  ← / →         ±1 秒シーク
+  Cmd+F         検索欄へフォーカス
+  Esc           検索欄からフォーカスを外す
+
+キャッシュの場所
+  ~/Library/Caches/SampleFocusCache
+     samples/     取得済み MP3 (<id>_<name>.mp3)
+     waveforms/   波形 PNG
+     settings.properties  履歴・お気に入り・ソート状態
+  削除は上部「キャッシュ」→「キャッシュ削除」から。
+
+ネットワークについて
+  samplefocus.com は Cloudflare の背後にあり、一般的な HTTP クライアントには 403 を返す。
+  このプラグインは macOS 標準の /usr/bin/curl をブラウザ相当の User-Agent で呼び出して取得する。
+  追加のインストールは不要。ネット接続が必須。
+
+デバッグ
+  ログを出したいときは環境変数を付けて起動する。
+    SFB_DEBUG=1 open -a "Sample Focus Browser"
+  ~/Library/Caches/SampleFocusCache/debug.log に取得・デコード・再生の経過が残る。
+
+Windows 版 (SampleFocusBrowser-windows フォルダ)
+  VST3 を C:\Program Files\Common Files\VST3\ へ。
+  Standalone はフォルダごと任意の場所へ。
